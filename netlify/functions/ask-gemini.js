@@ -10,12 +10,11 @@ exports.handler = async (event) => {
   try {
     const { problem } = JSON.parse(event.body || '{}');
 
-    if (!process.env.GEMINI_API_KEY) {
-      console.error("Missing GEMINI_API_KEY environment variable.");
+    if (!process.env.OPENROUTER_API_KEY) {
       return {
         statusCode: 500,
         headers: { 'Access-Control-Allow-Origin': '*' },
-        body: JSON.stringify({ response: "Server configuration error: API key missing." })
+        body: JSON.stringify({ response: "API Key missing in environment variables." })
       };
     }
 
@@ -29,36 +28,29 @@ Format: short intro sentence, then numbered tips (1. 2. 3.), then closing senten
 
 Student's problem: ${problem}`;
 
-    const apiResponse = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            maxOutputTokens: 400,
-            temperature: 0.7
-          }
-        })
-      }
-    );
+    const apiResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        "model": "meta-llama/llama-3.3-70b-instruct:free",
+        "messages": [{ "role": "user", "content": prompt }]
+      })
+    });
 
     const data = await apiResponse.json();
 
     if (!apiResponse.ok) {
-      console.error("Gemini API Error:", data);
       return {
         statusCode: apiResponse.status,
         headers: { 'Access-Control-Allow-Origin': '*' },
-        body: JSON.stringify({ 
-          response: data.error?.message || "Error communicating with AI service." 
-        })
+        body: JSON.stringify({ response: data.error?.message || "Error communicating with AI service." })
       };
     }
 
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text 
-      || 'Sorry, something went wrong generating advice. Please try again.';
+    const text = data.choices?.[0]?.message?.content || "Sorry, something went wrong generating advice.";
 
     return {
       statusCode: 200,
@@ -67,7 +59,6 @@ Student's problem: ${problem}`;
     };
 
   } catch (err) {
-    console.error("Function Handler Error:", err);
     return {
       statusCode: 500,
       headers: { 'Access-Control-Allow-Origin': '*' },
