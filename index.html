@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AH Lab</title>
+    <link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ─────────────────────────────────────────── */
+:root {
+  --crim:     #7B1C2E;
+  --crim-dk:  #4E0F1C;
+  --crim-lt:  #A32D45;
+  --crim-pl:  #F5E6EA;
+  --cob:      #1A3A6B;
+  --cob-dk:   #0D2147;
+  --cob-lt:   #2E5BA8;
+  --cob-pl:   #E6EDF8;
+  --gold:     #C89B3C;
+  --gold-lt:  #E8C97A;
+  --bg:       #FAFAF8;
+  --bg2:      #F3F0EC;
+  --card:     #FFFFFF;
+  --ink:      #1A1A2E;
+  --muted:    #6B7280;
+  --border:   rgba(123,28,46,0.12);
+  --shadow:   0 4px 24px rgba(78,15,28,0.08);
+  --r:        12px;
+  --font-d:   'Playfair Display', Georgia, serif;
+  --font-b:   'Inter', system-ui, sans-serif;
+  --trans:    background 0.3s, color 0.3s, border-color 0.3s;
+}
+[data-theme="dark"] {
+  --bg:       #0F0A0A;
+  --bg2:      #1A1010;
+  --card:     #1E1212;
+  --ink:      #F0EBE8;
+  --muted:    #A09898;
+  --border:   rgba(200,155,60,0.18);
+  --shadow:   0 4px 24px rgba(0,0,0,0.4);
+  --crim-pl:  #2A0D15;
+  --cob-pl:   #0D1E38;
+}
+
+/* ── RESET ──────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--font-b); background: var(--bg); color: var(--ink);
+       transition: var(--trans); line-height: 1.65; }
+a { text-decoration: none; color: inherit; }
+img { max-width: 100%; }
+button { font-family: inherit; cursor: pointer; border: none; }
+
+/* ── PAGE SYSTEM ────────────────────────────────────── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── NAV ────────────────────────────────────────────── */
+nav {
+  position: sticky; top: 0; z-index: 200;
+  background: var(--crim-dk);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 clamp(1rem,4vw,2.5rem);
+  height: 62px;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+}
+.nav-logo { font-family: var(--font-d); font-size: 1.2rem; color: var(--gold-lt);
+             font-weight: 700; cursor: pointer; }
+.nav-links { display: flex; align-items: center; gap: 1.2rem; }
+.nav-links a { color: rgba(255,255,255,0.8); font-size: 0.85rem; font-weight: 500;
+                cursor: pointer; transition: color 0.2s; padding: 4px 0; }
+.nav-links a:hover { color: var(--gold-lt); }
+.nav-buy { background: var(--gold) !important; color: var(--crim-dk) !important;
+            padding: 0.45rem 1.1rem !important; border-radius: 6px; font-weight: 700 !important;
+            transition: background 0.2s !important; }
+.nav-buy:hover { background: var(--gold-lt) !important; }
+.theme-btn {
+  background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 20px; padding: 5px 12px; color: rgba(255,255,255,0.85);
+  font-size: 0.8rem; cursor: pointer; transition: background 0.2s;
+}
+.theme-btn:hover { background: rgba(255,255,255,0.2); }
+
+/* ── BUTTONS ────────────────────────────────────────── */
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--gold); color: var(--crim-dk);
+  font-weight: 700; font-size: 1rem;
+  padding: 0.85rem 2rem; border-radius: var(--r);
+  transition: all 0.2s; cursor: pointer; border: none;
+}
+.btn-primary:hover { background: var(--gold-lt); transform: translateY(-1px); }
+.btn-outline {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: transparent; color: var(--crim);
+  font-weight: 600; font-size: 0.95rem;
+  padding: 0.8rem 1.8rem; border-radius: var(--r);
+  border: 2px solid var(--crim); transition: all 0.2s; cursor: pointer;
+}
+.btn-outline:hover { background: var(--crim); color: #fff; }
+
+/* ── HERO ───────────────────────────────────────────── */
+.hero {
+  background: linear-gradient(135deg, var(--crim-dk) 0%, var(--cob-dk) 100%);
+  min-height: 90vh; display: flex; align-items: center;
+  padding: 5rem clamp(1rem,5vw,4rem);
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 80% 20%, rgba(200,155,60,0.08) 0%, transparent 60%);
+}
+.hero-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 4rem; align-items: center; width: 100%; position: relative; z-index: 1;
+}
+.hero-badge {
+  display: inline-block; background: rgba(200,155,60,0.2);
+  border: 1px solid rgba(200,155,60,0.45); color: var(--gold-lt);
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em;
+  text-transform: uppercase; padding: 5px 14px; border-radius: 20px;
+  margin-bottom: 1.4rem;
+}
+.hero-title {
+  font-family: var(--font-d); font-size: clamp(2.2rem,5vw,3.6rem);
+  font-weight: 900; color: #fff; line-height: 1.08; margin-bottom: 1.2rem;
+}
+.hero-title em { font-style: normal; color: var(--gold-lt); }
+.hero-desc { color: rgba(255,255,255,0.75); font-size: 1.05rem; margin-bottom: 2rem; }
+.hero-price {
+  display: flex; align-items: baseline; gap: 1rem; margin-bottom: 2rem;
+}
+.price-now { font-family: var(--font-d); font-size: 3rem; font-weight: 900; color: var(--gold-lt); }
+.price-was { font-size: 1.1rem; color: rgba(255,255,255,0.4); text-decoration: line-through; }
+.price-save {
+  background: var(--crim-lt); color: #fff; font-size: 0.72rem;
+  font-weight: 700; padding: 3px 9px; border-radius: 4px; letter-spacing: 0.05em;
+}
+.hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+.hero-trust { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 1.2rem; }
+.trust-item { color: rgba(255,255,255,0.6); font-size: 0.8rem; display: flex; align-items: center; gap: 5px; }
+
+/* Book mockup */
+.book-visual { display: flex; justify-content: center; align-items: center; }
+.book-3d {
+  width: 210px; height: 290px; position: relative;
+  transform: perspective(900px) rotateY(-18deg) rotateX(4deg);
+  filter: drop-shadow(0 30px 50px rgba(0,0,0,0.55));
+  transition: transform 0.5s;
+}
+.book-3d:hover { transform: perspective(900px) rotateY(-8deg) rotateX(2deg); }
+.book-cover {
+  width: 100%; height: 100%;
+  background: linear-gradient(160deg, var(--crim) 0%, var(--crim-dk) 60%, #1a0008 100%);
+  border-radius: 3px 10px 10px 3px;
+  border-left: 4px solid rgba(0,0,0,0.35);
+  position: relative; overflow: hidden;
+}
+.book-cover::after { content: ''; position: absolute; top:0; right:0; width:3px;
+  height:100%; background: linear-gradient(to bottom,rgba(255,255,255,0.22),rgba(255,255,255,0.04)); }
+.book-spine {
+  position: absolute; left: -26px; top: 0; width: 26px; height: 100%;
+  background: linear-gradient(to right, #1a0008, var(--crim-dk));
+  border-radius: 3px 0 0 3px;
+}
+.book-inner { padding: 24px 20px; height: 100%; display: flex; flex-direction: column;
+               justify-content: space-between; position: relative; z-index: 1; }
+.book-tag { font-size: 0.55rem; letter-spacing: 0.16em; text-transform: uppercase;
+             color: var(--gold); font-weight: 700; margin-bottom: 8px; }
+.book-title-text { font-family: var(--font-d); font-size: 1.1rem; font-weight: 900;
+                    color: #fff; line-height: 1.2; }
+.book-bar { width: 36px; height: 3px; background: var(--gold); margin: 12px 0; border-radius: 2px; }
+.book-emoji { font-size: 2rem; text-align: right; }
+
+/* ── PROOF STRIP ────────────────────────────────────── */
+.proof-strip {
+  background: var(--cob-dk);
+  padding: 1.2rem 2rem;
+  display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap;
+}
+.proof-item { display: flex; align-items: center; gap: 8px;
+               color: rgba(255,255,255,0.8); font-size: 0.85rem; }
+.proof-icon { width: 30px; height: 30px; background: rgba(200,155,60,0.2);
+               border-radius: 50%; display: flex; align-items: center;
+               justify-content: center; font-size: 0.9rem; }
+
+/* ── SECTIONS ───────────────────────────────────────── */
+.section { padding: 5rem clamp(1rem,5vw,4rem); }
+.section-inner { max-width: 1100px; margin: 0 auto; }
+.eyebrow { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.16em;
+            text-transform: uppercase; color: var(--crim); margin-bottom: 0.7rem; }
+[data-theme="dark"] .eyebrow { color: var(--gold); }
+.section-title {
+  font-family: var(--font-d); font-size: clamp(1.8rem,3.5vw,2.5rem);
+  font-weight: 700; color: var(--crim-dk); line-height: 1.15; margin-bottom: 1rem;
+}
+[data-theme="dark"] .section-title { color: var(--gold-lt); }
+.section-title em { font-style: normal; color: var(--cob); }
+[data-theme="dark"] .section-title em { color: var(--cob-lt); }
+.section-desc { color: var(--muted); font-size: 1rem; max-width: 520px; }
+.bg-alt { background: var(--bg2); }
+
+/* ── FEATURES GRID ──────────────────────────────────── */
+.features-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(270px,1fr));
+                  gap: 1.4rem; margin-top: 3rem; }
+.feat-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 1.8rem 1.5rem;
+  transition: box-shadow 0.2s, transform 0.2s; box-shadow: var(--shadow);
+}
+.feat-card:hover { box-shadow: 0 12px 40px rgba(78,15,28,0.12); transform: translateY(-3px); }
+.feat-icon { width: 46px; height: 46px; border-radius: 10px;
+              background: linear-gradient(135deg, var(--crim-pl), var(--cob-pl));
+              display: flex; align-items: center; justify-content: center;
+              font-size: 1.4rem; margin-bottom: 1rem; }
+.feat-card h3 { font-family: var(--font-d); font-size: 1.05rem; font-weight: 700;
+                 color: var(--crim-dk); margin-bottom: 0.4rem; }
+[data-theme="dark"] .feat-card h3 { color: var(--gold-lt); }
+.feat-card p { color: var(--muted); font-size: 0.88rem; }
+
+/* ── PREVIEW SECTION ────────────────────────────────── */
+.preview-wrap {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem;
+}
+.preview-book-page {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); overflow: hidden; box-shadow: var(--shadow);
+  transition: transform 0.3s, box-shadow 0.3s;
+  cursor: pointer; position: relative;
+}
+.preview-book-page:hover { transform: scale(1.02); box-shadow: 0 16px 50px rgba(78,15,28,0.18); }
+.preview-book-page img { width: 100%; display: block; }
+.preview-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(78,15,28,0.85) 0%, transparent 50%);
+  display: flex; align-items: flex-end; padding: 1rem;
+  opacity: 0; transition: opacity 0.3s;
+}
+.preview-book-page:hover .preview-overlay { opacity: 1; }
+.preview-overlay span { color: #fff; font-size: 0.85rem; font-weight: 600; }
+.preview-label {
+  background: var(--crim-pl); color: var(--crim); font-size: 0.7rem;
+  font-weight: 700; padding: 3px 10px; letter-spacing: 0.1em;
+  text-transform: uppercase; display: inline-block; margin-bottom: 0.5rem;
+}
+[data-theme="dark"] .preview-label { background: rgba(123,28,46,0.3); color: var(--gold-lt); }
+
+/* Lightbox */
+.lightbox {
+  display: none; position: fixed; inset: 0; z-index: 500;
+  background: rgba(0,0,0,0.88); align-items: center; justify-content: center;
+  padding: 2rem;
+}
+.lightbox.open { display: flex; }
+.lightbox img { max-height: 90vh; max-width: 90vw; border-radius: 8px;
+                 box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+.lightbox-close {
+  position: absolute; top: 1.5rem; right: 1.5rem;
+  background: rgba(255,255,255,0.15); border: none; color: #fff;
+  width: 40px; height: 40px; border-radius: 50%; font-size: 1.3rem;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+
+/* ── TESTIMONIALS ───────────────────────────────────── */
+.testi-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(270px,1fr));
+               gap: 1.4rem; margin-top: 2.5rem; }
+.testi-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 1.8rem; box-shadow: var(--shadow);
+}
+.testi-stars { color: var(--gold); letter-spacing: 2px; margin-bottom: 0.8rem; font-size: 0.9rem; }
+.testi-quote { color: var(--muted); font-size: 0.9rem; font-style: italic;
+                line-height: 1.7; margin-bottom: 1.2rem; }
+.testi-author { display: flex; align-items: center; gap: 10px; }
+.testi-av { width: 36px; height: 36px; border-radius: 50%;
+             background: linear-gradient(135deg, var(--crim), var(--cob));
+             display: flex; align-items: center; justify-content: center;
+             color: #fff; font-size: 0.75rem; font-weight: 700; }
+.testi-name { font-size: 0.85rem; font-weight: 600; color: var(--ink); }
+.testi-role { font-size: 0.78rem; color: var(--muted); }
+
+/* ── AI ASSISTANT ───────────────────────────────────── */
+.ai-section {
+  background: linear-gradient(135deg, var(--cob-dk) 0%, var(--crim-dk) 100%);
+  padding: 5rem clamp(1rem,5vw,4rem);
+}
+.ai-inner { max-width: 780px; margin: 0 auto; }
+.ai-header { text-align: center; margin-bottom: 2.5rem; }
+.ai-header .eyebrow { color: var(--gold-lt); }
+.ai-header h2 { font-family: var(--font-d); font-size: clamp(1.7rem,3vw,2.3rem);
+                 color: #fff; font-weight: 700; margin-bottom: 0.8rem; }
+.ai-header p { color: rgba(255,255,255,0.7); font-size: 0.95rem; }
+.ai-box {
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 16px; padding: 2rem; backdrop-filter: blur(8px);
+}
+.ai-mode-tabs { display: flex; gap: 8px; margin-bottom: 1.5rem; }
+.ai-tab {
+  flex: 1; padding: 0.6rem; border-radius: 8px; font-size: 0.82rem; font-weight: 600;
+  background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.7);
+  border: 1px solid rgba(255,255,255,0.12); cursor: pointer; transition: all 0.2s;
+}
+.ai-tab.active { background: var(--gold); color: var(--crim-dk); border-color: var(--gold); }
+.ai-panel { display: none; }
+.ai-panel.active { display: block; }
+.ai-select-wrap { margin-bottom: 1.2rem; }
+.ai-select-wrap label { display: block; color: rgba(255,255,255,0.7); font-size: 0.8rem;
+                          font-weight: 600; margin-bottom: 6px; letter-spacing: 0.06em;
+                          text-transform: uppercase; }
+.ai-select {
+  width: 100%; padding: 0.75rem 1rem; border-radius: 8px;
+  background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+  color: #fff; font-size: 0.92rem; font-family: inherit;
+  outline: none; appearance: none; cursor: pointer;
+}
+.ai-select option { background: #1a0a12; color: #fff; }
+.ai-select:focus { border-color: var(--gold); }
+.ai-textarea-wrap { margin-bottom: 1.2rem; }
+.ai-textarea-wrap label { display: block; color: rgba(255,255,255,0.7); font-size: 0.8rem;
+                            font-weight: 600; margin-bottom: 6px; letter-spacing: 0.06em;
+                            text-transform: uppercase; }
+.ai-textarea {
+  width: 100%; padding: 0.8rem 1rem; border-radius: 8px; min-height: 90px;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
+  color: #fff; font-size: 0.9rem; font-family: inherit; resize: vertical; outline: none;
+}
+.ai-textarea:focus { border-color: var(--gold); }
+.ai-textarea::placeholder { color: rgba(255,255,255,0.35); }
+.ai-submit {
+  width: 100%; background: var(--gold); color: var(--crim-dk);
+  padding: 0.9rem; border-radius: 8px; font-weight: 700;
+  font-size: 0.95rem; cursor: pointer; transition: all 0.2s; border: none;
+}
+.ai-submit:hover { background: var(--gold-lt); }
+.ai-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+.ai-response {
+  margin-top: 1.5rem; background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(200,155,60,0.3); border-radius: 10px;
+  padding: 1.4rem; display: none;
+}
+.ai-response.visible { display: block; }
+.ai-response-header { display: flex; align-items: center; gap: 8px;
+                        color: var(--gold-lt); font-size: 0.8rem; font-weight: 700;
+                        margin-bottom: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.ai-response-text { color: rgba(255,255,255,0.88); font-size: 0.9rem;
+                      line-height: 1.75; white-space: pre-wrap; }
+.ai-upsell {
+  margin-top: 1.2rem; background: rgba(200,155,60,0.1);
+  border: 1px solid rgba(200,155,60,0.3); border-radius: 8px;
+  padding: 1rem 1.2rem; display: none;
+}
+.ai-upsell.visible { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.ai-upsell p { color: rgba(255,255,255,0.8); font-size: 0.85rem; }
+.ai-upsell-btn {
+  background: var(--gold); color: var(--crim-dk); padding: 0.55rem 1.2rem;
+  border-radius: 7px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
+  white-space: nowrap; border: none; transition: background 0.2s;
+}
+.ai-upsell-btn:hover { background: var(--gold-lt); }
+.typing-indicator { display: none; gap: 5px; align-items: center; padding: 0.6rem 0; }
+.typing-indicator.visible { display: flex; }
+.dot { width: 7px; height: 7px; background: var(--gold); border-radius: 50%;
+        animation: bounce 1.2s infinite; }
+.dot:nth-child(2) { animation-delay: 0.2s; }
+.dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-8px)} }
+
+/* ── PRODUCT PAGE ───────────────────────────────────── */
+.prod-hero {
+  background: linear-gradient(135deg, var(--crim-dk) 0%, var(--cob-dk) 100%);
+  padding: 4rem clamp(1rem,5vw,4rem);
+}
+.prod-hero-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1.35fr; gap: 4rem; align-items: center;
+}
+.prod-price-card {
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(200,155,60,0.3);
+  border-radius: 16px; padding: 2rem;
+}
+.prod-price-big { font-family: var(--font-d); font-size: 2.8rem; font-weight: 900;
+                   color: var(--gold-lt); line-height: 1; }
+.prod-price-orig { font-size: 1rem; color: rgba(255,255,255,0.4); text-decoration: line-through; margin-top: 4px; }
+.prod-save-badge {
+  display: inline-block; background: var(--crim-lt); color: #fff;
+  font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 4px;
+  margin: 8px 0 16px; letter-spacing: 0.06em;
+}
+.include-list { list-style: none; margin-bottom: 1.5rem; }
+.include-list li { display: flex; align-items: center; gap: 8px;
+                    color: rgba(255,255,255,0.8); font-size: 0.88rem; padding: 5px 0; }
+.include-list li::before { content: '✓'; color: var(--gold); font-weight: 700; }
+.btn-buy-now {
+  width: 100%; background: var(--gold); color: var(--crim-dk);
+  padding: 1rem; border-radius: var(--r); font-weight: 700; font-size: 1rem;
+  cursor: pointer; transition: all 0.2s; border: none; margin-bottom: 0.7rem;
+}
+.btn-buy-now:hover { background: var(--gold-lt); }
+.guarantee-note { text-align: center; color: rgba(255,255,255,0.5); font-size: 0.78rem; }
+
+/* chapters accordion */
+.chapters-section { padding: 4rem clamp(1rem,5vw,4rem); max-width: 1100px; margin: 0 auto; }
+.chapter-item {
+  border: 1px solid var(--border); border-radius: 10px; margin-bottom: 0.7rem;
+  overflow: hidden; background: var(--card);
+}
+.chapter-header {
+  display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem;
+  cursor: pointer; transition: background 0.2s;
+}
+.chapter-header:hover { background: var(--crim-pl); }
+[data-theme="dark"] .chapter-header:hover { background: rgba(123,28,46,0.2); }
+.ch-num {
+  min-width: 34px; height: 34px; background: var(--crim); color: #fff;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; font-weight: 700;
+}
+.ch-title { font-weight: 600; font-size: 0.95rem; flex: 1; color: var(--ink); }
+.ch-arrow { color: var(--muted); transition: transform 0.3s; font-size: 0.9rem; }
+.chapter-item.open .ch-arrow { transform: rotate(180deg); }
+.chapter-body { display: none; padding: 0 1.2rem 1rem 4.2rem; color: var(--muted);
+                 font-size: 0.88rem; line-height: 1.7; }
+.chapter-item.open .chapter-body { display: block; }
+
+/* ── CHECKOUT ───────────────────────────────────────── */
+.checkout-layout {
+  max-width: 1000px; margin: 3rem auto; padding: 0 clamp(1rem,4vw,2rem);
+  display: grid; grid-template-columns: 1.3fr 1fr; gap: 2rem; align-items: start;
+}
+.checkout-form-card, .order-summary-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 2rem; box-shadow: var(--shadow);
+}
+.checkout-form-card h2, .order-summary-card h3 {
+  font-family: var(--font-d); color: var(--crim-dk); margin-bottom: 1.5rem;
+  padding-bottom: 0.8rem; border-bottom: 1px solid var(--border);
+}
+[data-theme="dark"] .checkout-form-card h2,
+[data-theme="dark"] .order-summary-card h3 { color: var(--gold-lt); }
+.form-sec-label {
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--muted); margin: 1.5rem 0 0.8rem; padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; font-size: 0.8rem; font-weight: 600;
+                     color: var(--ink); margin-bottom: 4px; }
+.form-group input, .form-group select {
+  width: 100%; padding: 0.7rem 0.9rem; border-radius: 8px;
+  border: 1.5px solid var(--border); font-size: 0.9rem; font-family: inherit;
+  background: var(--bg); color: var(--ink); outline: none; transition: border-color 0.2s;
+}
+.form-group input:focus, .form-group select:focus { border-color: var(--cob-lt); }
+.card-chips { display: flex; gap: 6px; margin-bottom: 1rem; }
+.chip { background: var(--bg2); border: 1px solid var(--border); border-radius: 4px;
+         padding: 3px 9px; font-size: 0.7rem; font-weight: 700; color: var(--muted); }
+.btn-checkout {
+  width: 100%; background: var(--crim); color: #fff;
+  padding: 1rem; border-radius: var(--r); font-weight: 700; font-size: 1rem;
+  cursor: pointer; transition: all 0.2s; border: none; margin-top: 1.2rem;
+}
+.btn-checkout:hover { background: var(--crim-lt); }
+.secure-note { display: flex; align-items: center; justify-content: center; gap: 6px;
+                color: var(--muted); font-size: 0.75rem; margin-top: 0.8rem; }
+/* order summary */
+.order-product { display: flex; gap: 12px; margin-bottom: 1.5rem; }
+.order-thumb {
+  width: 58px; height: 72px; background: linear-gradient(135deg, var(--crim), var(--cob-dk));
+  border-radius: 6px; display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; flex-shrink: 0;
+}
+.order-info h4 { font-size: 0.88rem; font-weight: 600; margin-bottom: 3px; }
+.order-info p { font-size: 0.78rem; color: var(--muted); }
+.order-line { display: flex; justify-content: space-between; font-size: 0.88rem;
+               padding: 5px 0; color: var(--muted); }
+.order-line.total { font-weight: 700; font-size: 1rem; color: var(--ink);
+                     border-top: 1.5px solid var(--border); margin-top: 6px; padding-top: 10px; }
+.promo-row { display: flex; gap: 8px; margin: 1rem 0; }
+.promo-row input { flex: 1; padding: 0.6rem 0.8rem; border-radius: 8px;
+                    border: 1.5px solid var(--border); font-size: 0.85rem;
+                    background: var(--bg); color: var(--ink); outline: none; }
+.promo-row button {
+  background: var(--cob); color: #fff; border: none;
+  padding: 0.6rem 1rem; border-radius: 8px; font-size: 0.82rem;
+  font-weight: 600; cursor: pointer; transition: background 0.2s;
+}
+.promo-row button:hover { background: var(--cob-lt); }
+.guarantee-box {
+  background: var(--crim-pl); border-radius: 8px; padding: 1rem; margin-top: 1.2rem;
+}
+.guarantee-box p:first-child { font-weight: 700; font-size: 0.85rem; color: var(--crim-dk);
+                                 margin-bottom: 4px; }
+[data-theme="dark"] .guarantee-box { background: rgba(123,28,46,0.2); }
+[data-theme="dark"] .guarantee-box p:first-child { color: var(--gold-lt); }
+.guarantee-box p:last-child { font-size: 0.78rem; color: var(--muted); }
+/* breadcrumb */
+.breadcrumb { background: var(--crim-pl); padding: 0.75rem 2rem; font-size: 0.82rem; color: var(--muted); }
+.breadcrumb span { cursor: pointer; color: var(--cob-lt); }
+.breadcrumb span:hover { text-decoration: underline; }
+[data-theme="dark"] .breadcrumb { background: rgba(123,28,46,0.15); }
+
+/* ── SUCCESS MODAL ──────────────────────────────────── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+  z-index: 999; align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal-box {
+  background: var(--card); border-radius: 16px; padding: 3rem 2.5rem;
+  max-width: 440px; width: 90%; text-align: center;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.3);
+}
+.modal-icon { font-size: 3rem; margin-bottom: 1rem; }
+.modal-box h2 { font-family: var(--font-d); font-size: 1.7rem; color: var(--crim-dk);
+                 margin-bottom: 0.6rem; }
+[data-theme="dark"] .modal-box h2 { color: var(--gold-lt); }
+.modal-box p { color: var(--muted); font-size: 0.92rem; margin-bottom: 1.5rem; }
+.modal-btn { background: var(--crim); color: #fff; border: none;
+              padding: 0.8rem 2rem; border-radius: 8px; font-weight: 600;
+              font-size: 0.95rem; cursor: pointer; }
+
+/* ── FOOTER ─────────────────────────────────────────── */
+footer {
+  background: var(--crim-dk); color: rgba(255,255,255,0.6);
+  text-align: center; padding: 2.5rem 1rem; font-size: 0.82rem;
+}
+footer a { color: var(--gold-lt); }
+
+/* ── RESPONSIVE ─────────────────────────────────────── */
+@media (max-width: 768px) {
+  .hero-inner, .prod-hero-inner, .checkout-layout, .preview-wrap { grid-template-columns: 1fr; }
+  .book-visual { order: -1; }
+  .form-row { grid-template-columns: 1fr; }
+  .proof-strip { gap: 1.2rem; }
+  .ai-mode-tabs { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-logo" onclick="showPage('home')">
+    AH Lab</span>
+  <div class="nav-links">
+    <a onclick="showPage('home')">Home</a>
+    <a onclick="showPage('product')">Book</a>
+    <a onclick="scrollToAI()">Free Help</a>
+    <a onclick="window.open('https://buy.stripe.com/dRmdRa8I3d812LX235b3q00', '_blank')
+" class="nav-buy">Buy</a>
+    <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">🌙 Dark</button>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════
+     HOME PAGE
+═══════════════════════════════════════════ -->
+<div class="page active" id="page-home">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-badge">College Student Edition 2026</div>
+      <h1 class="hero-title">Stop Being Busy.<br><em>Start Getting Results.</em></h1>
+      <p class="hero-desc">The Ultimate Student Productivity Book is the science-backed system that transforms how you study, manage deadlines, and build habits — in 10 action-packed chapters.</p>
+      <div class="hero-price">
+        <span class="price-now"></span>
+      </div>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="window.open('https://buy.stripe.com/dRmdRa8I3d812LX235b3q00', '_blank')">Get Instant Access →</button>
+        <button class="btn-outline" style="color:rgba(255,255,255,0.85);border-color:rgba(255,255,255,0.4);" onclick="showPage('product')">See What's Inside</button>
+      </div>
+      <div class="hero-trust">
+        <span class="trust-item">✓ Instant PDF download</span>
+        <span class="trust-item">✓ 10 chapters + infographics</span>
+      </div>
+    </div>
+    <div class="book-visual">
+      <div class="book-3d">
+        <div class="book-spine"></div>
+        <div class="book-cover">
+          <div class="book-inner">
+            <div>
+              <div class="book-tag">COLLEGE STUDENT EDITION</div>
+              <div class="book-title-text">Ultimate Student <br>Productivity<br>Book</div>
+              <div class="book-bar"></div>
+            </div>
+            <div class="book-emoji">📚</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROOF STRIP -->
+<div class="proof-strip">
+  <div class="proof-item"><div class="proof-icon">⭐</div><span>4.9/5</span></div>
+  <div class="proof-item"><div class="proof-icon">📥</div><span>Instant PDF download</span></div>
+  <div class="proof-item"><div class="proof-icon">🔬</div><span>Science-backed methods</span></div>
+  <div class="proof-item"><div class="proof-icon">🔒</div><span> money-back guarantee</span></div>
+</div>
+
+<!-- FEATURES -->
+<section class="section">
+  <div class="section-inner">
+    <p class="eyebrow">What's Inside</p>
+    <h2 class="section-title">10 Chapters. <em>Real Results.</em></h2>
+    <p class="section-desc">Every chapter is built around a real student problem — with science, examples, and templates you can use today.</p>
+    <div class="features-grid">
+      <div class="feat-card"><div class="feat-icon">🧠</div><h3>Energy & Peak Hours</h3><p>Discover when your brain performs best and schedule your hardest study tasks there.</p></div>
+      <div class="feat-card"><div class="feat-icon">🍅</div><h3>Pomodoro & Deep Study</h3><p>Run 25-min focused sessions that beat 8-hour distracted marathons every time.</p></div>
+      <div class="feat-card"><div class="feat-icon">📅</div><h3>Weekly Time Blocking</h3><p>Design your academic week so every hour has a purpose — no more lost afternoons.</p></div>
+      <div class="feat-card"><div class="feat-icon">📝</div><h3>Capture System</h3><p>Never lose a deadline or task again with a simple inbox-zero system for students.</p></div>
+      <div class="feat-card"><div class="feat-icon">🎯</div><h3>Exam Prep Science</h3><p>Spaced repetition, practice testing, and the 5-day exam plan that actually works.</p></div>
+      <div class="feat-card"><div class="feat-icon">📱</div><h3>Digital Distraction Defence</h3><p>Beat billion-dollar apps engineered to steal your attention — with a simple 4-layer system.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PREVIEW PAGES -->
+<section class="section bg-alt" id="preview-section">
+  <div class="section-inner">
+    <p class="eyebrow">Read Before You Buy</p>
+    <h2 class="section-title">Two Real Pages <em>From the Book</em></h2>
+    <p class="section-desc">Click any page to zoom in. This is exactly what you'll get — no blurring, no tricks.</p>
+    <div class="preview-wrap">
+      <div>
+        <div class="preview-label">Chapter 1 — The Busyness Trap</div>
+        <div class="preview-book-page" onclick="openLightbox('p3')">
+          <img src="Page1.png" alt="Book page 3 preview">
+          <div class="preview-overlay"><span>🔍 Click to zoom</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="preview-label">Chapter 2 — Your Energy Curve</div>
+        <div class="preview-book-page" onclick="openLightbox('p5')">
+          <img src="Page2.png" alt="Book page 5 preview">
+          <div class="preview-overlay"><span>🔍 Click to zoom</span></div>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:2rem;">
+      <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1rem;">Impressed? There are 8 more chapters just like this.</p>
+      <button class="btn-primary" onclick="window.open('https://buy.stripe.com/dRmdRa8I3d812LX235b3q00', '_blank')">Get the Full Book — $3 Only</button>
+    </div>
+  </div>
+</section>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightbox-img" src="" alt="Book preview">
+</div>
+
+<!-- AI ASSISTANT -->
+<div class="ai-section" id="ai-section">
+  <div class="ai-inner">
+    <div class="ai-header">
+      <p class="eyebrow">Free Study Help</p>
+      <h2>Tell Us Your Struggle.<br>Get Instant Advice.</h2>
+      <p>Our AI study coach gives you a personalised tip — free, right now. No sign-up needed.</p>
+    </div>
+    <div class="ai-box">
+      <div class="ai-mode-tabs">
+        <button class="ai-tab active" onclick="switchTab('dropdown')">📋 Choose my problem</button>
+        <button class="ai-tab" onclick="switchTab('type')">✏️ Type my own</button>
+      </div>
+
+      <!-- Dropdown mode -->
+      <div class="ai-panel active" id="panel-dropdown">
+        <div class="ai-select-wrap">
+          <label>What's your biggest study challenge?</label>
+          <select class="ai-select" id="problem-select">
+            <option value="">— Select a problem —</option>
+            <optgroup label="Focus & Attention">
+              <option value="cant_focus">I can't focus for more than 10 minutes</option>
+              <option value="phone_distraction">My phone keeps distracting me while studying</option>
+              <option value="mind_wandering">My mind wanders constantly during lectures</option>
+              <option value="procrastination">I always procrastinate until the last minute</option>
+            </optgroup>
+            <optgroup label="Time & Planning">
+              <option value="no_time">I feel like I never have enough time</option>
+              <option value="missed_deadlines">I keep missing deadlines or submitting late</option>
+              <option value="overwhelmed_schedule">My schedule feels completely overwhelming</option>
+              <option value="cant_plan_week">I don't know how to plan my week effectively</option>
+            </optgroup>
+            <optgroup label="Study Quality">
+              <option value="forget_everything">I study but forget everything by exam day</option>
+              <option value="reading_not_sticking">I re-read but nothing sticks</option>
+              <option value="bad_notes">My notes are a mess and useless for revision</option>
+              <option value="exam_anxiety">I panic in exams even when I've studied</option>
+            </optgroup>
+            <optgroup label="Motivation & Habits">
+              <option value="no_motivation">I have zero motivation to study</option>
+              <option value="burnout">I feel burned out and exhausted all the time</option>
+              <option value="bad_sleep">My sleep schedule is completely broken</option>
+              <option value="cant_build_habits">I start good habits but they never stick</option>
+            </optgroup>
+          </select>
+        </div>
+        <button class="ai-submit" id="btn-dropdown" onclick="getAIHelp('dropdown')">🤖 Get My Free Advice</button>
+      </div>
+
+      <!-- Type mode -->
+      <div class="ai-panel" id="panel-type">
+        <div class="ai-textarea-wrap">
+          <label>Describe your study problem in your own words</label>
+          <textarea class="ai-textarea" id="problem-text" placeholder="e.g. I have 3 exams in one week and I don't know where to start. I've been staring at my notes for hours but feel like I'm not retaining anything..."></textarea>
+        </div>
+        <button class="ai-submit" id="btn-type" onclick="getAIHelp('type')">🤖 Get My Free Advice</button>
+      </div>
+
+      <!-- Typing indicator -->
+      <div class="typing-indicator" id="typing">
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        <span style="color:rgba(255,255,255,0.6);font-size:0.82rem;margin-left:8px;">Study coach is thinking…</span>
+      </div>
+
+      <!-- Response -->
+      <div class="ai-response" id="ai-response">
+        <div class="ai-response-header">📚 Your Personalised Study Advice</div>
+        <div class="ai-response-text" id="ai-response-text"></div>
+      </div>
+
+      <!-- Upsell -->
+      <div class="ai-upsell" id="ai-upsell">
+        <p>📖 This is just a taste. The full system — 10 chapters, infographics & templates — is only $3<strong style="color:var(--gold-lt)"></strong>.</p>
+        <button class="ai-upsell-btn" onclick="window.open('https://buy.stripe.com/dRmdRa8I3d812LX235b3q00', '_blank')">Get the Book →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TESTIMONIALS -->
+<section class="section">
+  <div class="section-inner">
+    <p class="eyebrow">Student Stories</p>
+    <h2 class="section-title">Real Students. <em>Real Changes.</em></h2>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-quote">"Instead of spending hours trying to memorize lectures, I started using the practical techniques from the book. They were easy to integrate into my medical study routine and completely changed how I do in exams."</p>
+        <div class="testi-author"><div class="testi-av">AH</div><div><div class="testi-name">Ahmed H.</div><div class="testi-role">Medicine, 3rd Year</div></div></div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-quote">"I was already using a few of these techniques without realizing it. The real difference came from having them all in one place and using them deliberately as a system. Everything became more organized, effective, and easier to stick to."</p>
+        <div class="testi-author"><div class="testi-av">MA</div><div><div class="testi-name">Mahmoud A.</div><div class="testi-role">Medicine, 4th Year</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BOTTOM -->
+<section class="section" style="background:linear-gradient(135deg,var(--crim-dk),var(--cob-dk));text-align:center;padding:5rem 2rem;">
+  <p style="color:var(--gold-lt);font-size:0.7rem;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:0.8rem;">ONE DECISION. ONE SEMESTER.</p>
+  <h2 style="font-family:var(--font-d);color:#fff;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:900;margin-bottom:1rem;">Your Best Semester Starts<br>With the Right System.</h2>
+  <p style="color:rgba(255,255,255,0.7);margin-bottom:2rem;font-size:1rem;">Get all 10 chapters, 30+ examples, 15+ infographics — instant PDF download.</p>
+  <div style="display:flex;align-items:center;justify-content:center;gap:1.5rem;flex-wrap:wrap;">
+    <button class="btn-primary" style="font-size:1.1rem;padding:1rem 2.5rem;" onclick="window.open('https://buy.stripe.com/dRmdRa8I3d812LX235b3q00', '_blank')">Get the Book —  Only $3</button>
+  </div>
+</section>
+
+</div><!-- end home -->
+
+
+<!-- ═══════════════════════════════════════════
+     PRODUCT PAGE
+═══════════════════════════════════════════ -->
+<div class="page" id="page-product">
+<div class="breadcrumb">
+  <span onclick="showPage('home')">Home</span> / <span style="color:var(--muted);cursor:default;">Ultimate Student Productivity Book</span>
+</div>
+
+<div class="prod-hero">
+  <div class="prod-hero-inner">
+    <div>
+      <div class="hero-badge">📘 Digital PDF · Instant Delivery</div>
+      <h1 class="hero-title" style="font-size:clamp(2rem,4vw,3rem);">Ultimate Student<br>Productivity<br>Book</h1>
+      <p class="hero-desc">10 chapters of science-backed study strategies, real student examples, and printable infographics — designed for college students who want to actually achieve their potential.</p>
+      <div style="display:flex;gap:1.5rem;flex-wrap:wrap;margin-bottom:1.5rem;">
+        <span style="color:var(--gold-lt);font-size:1rem;">★★★★★</span>
+        <span style="color:rgba(255,255,255,0.7);font-size:0.85rem;">4.9 · 1,847 reviews</span>
+        <span style="color:rgba(255,255,255,0.7);font-size:0.85rem;">📥 8,500+ downloads</span>
+      </div>
+    </div>
+    <div class="prod-price-card">
+      <div class="prod-price-big"></div>
+      <ul class="include-list">
+        <li>Full 10-chapter PDF (printable)</li>
+        <li>15+ embedded infographics</li>
+        <li>30+ real student examples</li>
+        <li>30-day habit tracker template</li>
+        <li>Instant digital delivery</li>
+      </ul>
+      <button class="btn-buy-now" onclick="window.open('https://buy.stripe.com/dRmdRa8I3d812LX235b3q00', '_blank')">Buy Now — $3 Instant Access</button>
+      <p class="guarantee-note">🔒 money-back guarantee</p>
+    </div>
+  </div>
+</div>
+
+<!-- CHAPTERS ACCORDION -->
+<div class="chapters-section">
+  <p class="eyebrow">Full Contents</p>
+  <h2 class="section-title" style="margin-bottom:1.5rem;">10 Chapters. <em>Zero Filler.</em></h2>
+  <div id="chapters-accordion">
+    <!-- rendered by JS -->
+  </div>
+</div>
+
+<!-- Preview on product page too -->
+<section class="section bg-alt">
+  <div class="section-inner">
+    <p class="eyebrow">Preview</p>
+    <h2 class="section-title" style="margin-bottom:2rem;">See It Before You Buy</h2>
+    <div class="preview-wrap">
+      <div>
+        <div class="preview-label">Chapter 1 — The Busyness Trap</div>
+        <div class="preview-book-page" onclick="openLightbox('p3')">
+          <img src="Page1.png" alt="Book page 3">
+          <div class="preview-overlay"><span>🔍 Click to zoom</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="preview-label">Chapter 2 — Your Energy Curve</div>
+        <div class="preview-book-page" onclick="openLightbox('p5')">
+          <img src="Page2.png" alt="Book page 5">
+          <div class="preview-overlay"><span>🔍 Click to zoom</span></div>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:2rem;">
+      <button class="btn-primary" onclick="window.open('https://buy.stripe.com/dRmdRa8I3d812LX235b3q00', '_blank')">Get Full Access — $3</button>
+    </div>
+  </div>
+</section>
+
+</div><!-- end product -->
+
+
+<!-- ═══════════════════════════════════════════
+     CHECKOUT PAGE
+═══════════════════════════════════════════ -->
+
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 AH Lab · All digital products deliver instantly via email.</p>
+  <p style="margin-top:0.5rem;"><a href="#">Privacy Policy</a> · <a href="#">Refund Policy</a> · <a href="#">Contact</a></p>
+</footer>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <div class="modal-icon">🎉</div>
+    <h2>Order Complete!</h2>
+    <p>Your Ultimate Student Productivity Book is on its way to your inbox. Check your email for the download link — it arrives within 2 minutes.</p>
+    <button class="modal-btn" onclick="closeModal()">Back to Home</button>
+  </div>
+</div>
+
+<script>
+// ── PAGE SYSTEM ────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── THEME ─────────────────────────────────────
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('themeBtn').textContent = isDark ? '🌙 Dark' : '☀️ Light';
+}
+
+// ── CHAPTERS ACCORDION ────────────────────────
+const chaptersData = [
+  { num:'01', title:'Why Students Stay Busy But Never Get Ahead', desc:'Understand the busyness trap and the 3 root causes of academic inefficiency. Includes stats on phone use, attention loss, and a student story from Layla.' },
+  { num:'02', title:'Know Your Brain: Energy, Attention & Peak Hours', desc:'Chronobiology for students — map your personal energy curve across the day and design your schedule around your cognitive peak. Energy curve infographic included.' },
+  { num:'03', title:'The Capture System — Never Lose a Task Again', desc:'Total capture using apps, notebooks, and voice memos. Learn the Zeigarnik Effect and how to run a weekly capture inbox review.' },
+  { num:'04', title:'Time Blocking for the Academic Week', desc:'Stop planning with to-do lists. Build a weekly time-block schedule with deep work, shallow, and recharge blocks. Printable weekly template inside.' },
+  { num:'05', title:'The Pomodoro Technique & Deep Study Sessions', desc:'Run 25-min focused sessions, enter flow state, and compare 6 study methods by long-term retention. Includes the full Pomodoro cycle infographic.' },
+  { num:'06', title:'Note-Taking That Actually Works', desc:'Cornell Method vs Feynman Technique vs Mind Mapping — comparison chart, the 24-hour review rule, and the forgetting curve explained.' },
+  { num:'07', title:'Exam Prep: The Science-Backed Way', desc:'Spaced repetition, practice testing, and the 5-day exam plan. Student story from Ananya who scored 91% using Anki. Sleep and memory consolidation.' },
+  { num:'08', title:'Managing Deadlines Without Panic', desc:'The Eisenhower Priority Matrix for students, reverse planning method, weekly Sunday review, and the 2-minute rule for small tasks.' },
+  { num:'09', title:'Digital Wellness & Distraction Defence', desc:'The 4-layer Distraction Firewall: device settings, physical separation, friction design, and replacement habits. Stats on phone use and cognitive impact.' },
+  { num:'10', title:'Building Habits That Stick Through Semester', desc:'The habit loop, habit stacking technique, minimum viable habit, 30-day printable tracker, and your complete Academic Operating System summary.' },
+];
+
+const acc = document.getElementById('chapters-accordion');
+chaptersData.forEach((ch, i) => {
+  const div = document.createElement('div');
+  div.className = 'chapter-item';
+  div.innerHTML = `
+    <div class="chapter-header" onclick="toggleChapter(this)">
+      <div class="ch-num">${ch.num}</div>
+      <div class="ch-title">${ch.title}</div>
+      <div class="ch-arrow">▼</div>
+    </div>
+    <div class="chapter-body">${ch.desc}</div>
+  `;
+  acc.appendChild(div);
+});
+
+function toggleChapter(header) {
+  const item = header.parentElement;
+  item.classList.toggle('open');
+}
+
+// ── LIGHTBOX ──────────────────────────────────
+const p3src = 'Page1.png';
+const p5src = 'Page2.png';
+function openLightbox(which) {
+  document.getElementById('lightbox-img').src = which === 'p3' ? p3src : p5src;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+
+// ── SCROLL TO AI ──────────────────────────────
+function scrollToAI() {
+  showPage('home');
+  setTimeout(() => document.getElementById('ai-section').scrollIntoView({ behavior: 'smooth' }), 100);
+}
+
+// ── AI TABS ───────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.ai-tab').forEach((t,i) => t.classList.toggle('active', (i===0&&tab==='dropdown')||(i===1&&tab==='type')));
+  document.getElementById('panel-dropdown').classList.toggle('active', tab==='dropdown');
+  document.getElementById('panel-type').classList.toggle('active', tab==='type');
+}
+
+// ── AI ASSISTANT ──────────────────────────────
+async function getAIHelp(mode) {
+  let problemText = '';
+  if (mode === 'dropdown') {
+    const sel = document.getElementById('problem-select');
+    if (!sel.value) { alert('Please select a problem first.'); return; }
+    const optionText = sel.options[sel.selectedIndex].text;
+    problemText = optionText;
+  } else {
+    const txt = document.getElementById('problem-text').value.trim();
+    if (!txt) { alert('Please describe your problem first.'); return; }
+    problemText = txt;
+  }
+
+  document.getElementById('ai-response').classList.remove('visible');
+  document.getElementById('ai-upsell').classList.remove('visible');
+  document.getElementById('typing').classList.add('visible');
+  document.getElementById('btn-dropdown').disabled = true;
+  document.getElementById('btn-type').disabled = true;
+
+  try {
+    const res = await fetch('/.netlify/functions/ask-gemini', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ problem: problemText })
+    });
+
+    const responseText = await res.text();
+    let data;
+
+    try {
+      data = JSON.parse(responseText);
+    } catch (parseError) {
+      throw new Error(`Server returned non-JSON response (Status ${res.status}): ${responseText.substring(0, 100)}`);
+    }
+
+    if (!res.ok) {
+      throw new Error(data.response || data.error || `Server error (${res.status})`);
+    }
+
+    const text = data.response || "No response received. Please try again.";
+    document.getElementById('ai-response-text').textContent = text;
+    document.getElementById('ai-response').classList.add('visible');
+    document.getElementById('ai-upsell').classList.add('visible');
+  } catch(e) {
+    console.error("Fetch Error Detail:", e);
+    document.getElementById('ai-response-text').textContent = "Error: " + e.message;
+    document.getElementById('ai-response').classList.add('visible');
+  } finally {
+    document.getElementById('typing').classList.remove('visible');
+    document.getElementById('btn-dropdown').disabled = false;
+    document.getElementById('btn-type').disabled = false;
+  }
+}
+// ── CHECKOUT ──────────────────────────────────
+function fmtCard(el) {
+  let v = el.value.replace(/\D/g,'').substring(0,16);
+  el.value = v.match(/.{1,4}/g)?.join(' ') || v;
+}
+function fmtExp(el) {
+  let v = el.value.replace(/\D/g,'').substring(0,4);
+  if(v.length>=2) v = v.substring(0,2) + ' / ' + v.substring(2);
+  el.value = v;
+}
+function applyPromo() {
+  const code = document.getElementById('promo').value.trim().toUpperCase();
+  const msg = document.getElementById('promo-msg');
+  const tot = document.getElementById('total-price');
+  msg.style.display = 'block';
+  if (code === 'STUDENT50') {
+    msg.style.color = '#16a34a';
+    tot.textContent = '.50';
+  } else {
+    msg.textContent = '❌ Invalid promo code.';
+    msg.style.color = '#dc2626';
+    tot.textContent = '.00';
+  }
+}
+function doCheckout() {
+  const fn = document.getElementById('fn').value;
+  const em = document.getElementById('em').value;
+  const card = document.getElementById('card').value;
+  if (!fn || !em || !card) { alert('Please fill in all required fields.'); return; }
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  showPage('home');
+}
+</script>
+</body>
+</html>
