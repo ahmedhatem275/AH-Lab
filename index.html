@@ -958,7 +958,7 @@ async function getAIHelp(mode) {
   document.getElementById('btn-type').disabled = true;
 
   try {
-    const res = await fetch('/.netlify/functions/ask-gemini', {
+    const res = await fetch('/api/ask-gemini', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ problem: problemText })
