@@ -1,21 +1,23 @@
-exports.handler = async (event) => {
-  if (event.httpMethod !== 'POST') {
-    return { 
-      statusCode: 405, 
-      headers: { 'Access-Control-Allow-Origin': '*' },
-      body: JSON.stringify({ error: 'Method Not Allowed' }) 
-    };
+module.exports = async (req, res) => {
+  // CORS Headers
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+
+  // Handle preflight request
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
   try {
-    const { problem } = JSON.parse(event.body || '{}');
+    const { problem } = req.body || {};
 
     if (!process.env.OPENROUTER_API_KEY) {
-      return {
-        statusCode: 500,
-        headers: { 'Access-Control-Allow-Origin': '*' },
-        body: JSON.stringify({ response: "API Key missing in environment variables." })
-      };
+      return res.status(500).json({ response: "API Key missing in environment variables." });
     }
 
     const prompt = `You are a warm, practical study coach for college students.
@@ -43,26 +45,17 @@ Student's problem: ${problem}`;
     const data = await apiResponse.json();
 
     if (!apiResponse.ok) {
-      return {
-        statusCode: apiResponse.status,
-        headers: { 'Access-Control-Allow-Origin': '*' },
-        body: JSON.stringify({ response: data.error?.message || "Error communicating with AI service." })
-      };
+      return res.status(apiResponse.status).json({
+        response: data.error?.message || "Error communicating with AI service."
+      });
     }
 
     const text = data.choices?.[0]?.message?.content || "Sorry, something went wrong generating advice.";
 
-    return {
-      statusCode: 200,
-      headers: { 'Access-Control-Allow-Origin': '*' },
-      body: JSON.stringify({ response: text })
-    };
+    return res.status(200).json({ response: text });
 
   } catch (err) {
-    return {
-      statusCode: 500,
-      headers: { 'Access-Control-Allow-Origin': '*' },
-      body: JSON.stringify({ response: "Unexpected server error. Please try again." })
-    };
+    console.error("Vercel Function Error:", err);
+    return res.status(500).json({ response: "Unexpected server error. Please try again." });
   }
 };
